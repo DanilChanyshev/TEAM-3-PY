@@ -13,3 +13,7 @@ Pygments==2.21.0
 pytest==9.2.0
 requests==2.34.2
 urllib3==2.8.0
+
+python-dotenv==1.2.4
+pydantic==2.14.4
+psycopg==3.3.10
