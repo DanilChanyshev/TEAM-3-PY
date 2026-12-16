@@ -1,7 +1,7 @@
 import allure
 
 from api.clients.login_rest_client import LoginRestClient
-from api.dto.generated.login.login_request_json_dto import LoginRequestJson
+from api.models.generated.login.login_request_json_dto import LoginRequestJson
 
 
 class LoginRestSteps():
@@ -10,7 +10,7 @@ class LoginRestSteps():
         self.login_client = LoginRestClient()
 
     @allure.step("Получение токена и авторизация")
-    def login_and_update_token(self, login_data : LoginRequestJson):
+    def login_and_update_token(self, login_data: LoginRequestJson):
         response = self.login_client.login_req_json(login_data)
         token = response.access_token
         self.login_client.session.headers.update({

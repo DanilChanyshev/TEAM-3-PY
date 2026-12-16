@@ -1,11 +1,10 @@
 from api.api_request import ApiRequest
 from api.base_api import BaseApi
-from api.dto.generated.person_dto import PersonDto
-from api.dto.generated.user_dto import User
+from api.models.generated.person_dto import PersonDto
+from api.models.generated.user_dto import User
 
 
 class UserRestClient(BaseApi):
-
     BASE = "user"
 
     # Получить список всех пользователей
@@ -30,4 +29,3 @@ class UserRestClient(BaseApi):
             path_segment=user_id
         )
         self.send_delete(uri)
-

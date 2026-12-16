@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+
 class Settings:
 
     # DATA BASE PARAM
@@ -13,7 +14,11 @@ class Settings:
     DB_USER = os.getenv("DB_USER")
     DB_PASSWORD = os.getenv("DB_PASSWORD")
 
-    #API BASE URL
+    # API BASE URL
     API_BASE_URL = os.getenv("API_BASE_URL")
+
+    # UI BASE URL
+    UI_BASE_URL = os.getenv("UI_BASE_URL")
+
 
 settings = Settings()
