@@ -1,0 +1,1164 @@
+{
+    "components": {
+        "schemas": {
+            "Car": {
+                "properties": {
+                    "engineType": {
+                        "description": "Тип двигателя. Возможные - Diesel, CNG, Hydrogenic, Electric, PHEV, Gasoline",
+                        "example": "Diesel",
+                        "type": "string"
+                    },
+                    "id": {
+                        "example": 10,
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "mark": {
+                        "example": "Марка",
+                        "type": "string"
+                    },
+                    "model": {
+                        "example": "Модель",
+                        "type": "string"
+                    },
+                    "price": {
+                        "description": "Стоимость",
+                        "example": 10000.99,
+                        "format": "decimal",
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "House": {
+                "properties": {
+                    "floorCount": {
+                        "description": "Количество этажей",
+                        "example": 5,
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "description": "Идентификатор",
+                        "example": 10,
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "parkingPlaces": {
+                        "description": "Парковочные места",
+                        "items": {
+                            "$ref": "#/components/schemas/ParkingPlace"
+                        },
+                        "type": "array"
+                    },
+                    "price": {
+                        "description": "Стоимость",
+                        "format": "decimal",
+                        "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "LoginRequestJson": {
+                "properties": {
+                    "password": {
+                        "example": "y0urpa55w0rd",
+                        "type": "string"
+                    },
+                    "username": {
+                        "example": "user@email.com",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "LoginRequestURL": {
+                "properties": {
+                    "password": {
+                        "description": "y0urpa55w0rd",
+                        "type": "string"
+                    },
+                    "username": {
+                        "description": "user@mail.ru",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "LoginResponse": {
+                "properties": {
+                    "access_token": {
+                        "example": "yhsHOKmfsiiemslUYFAWBLMPmfdfusi",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "ParkingPlace": {
+                "properties": {
+                    "id": {
+                        "description": "Идентификатор",
+                        "example": 10,
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "isCovered": {
+                        "description": "Крытое",
+                        "type": "boolean"
+                    },
+                    "isWarm": {
+                        "description": "Отапливаемое",
+                        "type": "boolean"
+                    },
+                    "placesCount": {
+                        "description": "Количество машиномест",
+                        "example": 24,
+                        "format": "int32",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "User": {
+                "properties": {
+                    "age": {
+                        "description": "Возраст",
+                        "example": 19,
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "firstName": {
+                        "example": "Василий",
+                        "type": "string"
+                    },
+                    "id": {
+                        "example": 10,
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "money": {
+                        "description": "Деньги",
+                        "format": "decimal",
+                        "type": "number"
+                    },
+                    "secondName": {
+                        "example": "Тестов",
+                        "type": "string"
+                    },
+                    "sex": {
+                        "description": "Пол",
+                        "enum": [
+                            "MALE",
+                            "FEMALE"
+                        ],
+                        "example": "MALE",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "UserInfo": {
+                "properties": {
+                    "age": {
+                        "description": "Возраст",
+                        "example": 19,
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "cars": {
+                        "items": {
+                            "$ref": "#/components/schemas/Car"
+                        },
+                        "type": "array"
+                    },
+                    "firstName": {
+                        "example": "Василий",
+                        "type": "string"
+                    },
+                    "house": {
+                        "example": 10,
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "id": {
+                        "example": 10,
+                        "format": "int64",
+                        "type": "integer"
+                    },
+                    "money": {
+                        "description": "Деньги",
+                        "format": "decimal",
+                        "type": "number"
+                    },
+                    "secondName": {
+                        "example": "Тестов",
+                        "type": "string"
+                    },
+                    "sex": {
+                        "description": "Пол",
+                        "enum": [
+                            "MALE",
+                            "FEMALE"
+                        ],
+                        "example": "MALE",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            }
+        }
+    },
+    "info": {
+        "description": "API для практических заданий",
+        "title": "Training center API",
+        "version": "DEV"
+    },
+    "openapi": "3.0.3",
+    "paths": {
+        "/car": {
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Car"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Car"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    }
+                },
+                "summary": "Добавление автомобиля",
+                "tags": [
+                    "Cars"
+                ]
+            }
+        },
+        "/car/{carId}": {
+            "delete": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор автомобиля",
+                        "in": "path",
+                        "name": "carId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Успешный ответ"
+                    }
+                },
+                "summary": "Удаление автомобиля",
+                "tags": [
+                    "Cars"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор автомобиля",
+                        "in": "path",
+                        "name": "carId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Car"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    },
+                    "204": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Автомобиль отсутствует"
+                    }
+                },
+                "summary": "Получение автомобиля",
+                "tags": [
+                    "Cars"
+                ]
+            },
+            "put": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор автомобиля",
+                        "in": "path",
+                        "name": "carId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Car"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Car"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    }
+                },
+                "summary": "Изменение автомобиля",
+                "tags": [
+                    "Cars"
+                ]
+            }
+        },
+        "/cars": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/Car"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    },
+                    "204": {
+                        "description": "Автомобили отсутствуют"
+                    },
+                    "503": {
+                        "description": "Прочие ошибки"
+                    }
+                },
+                "summary": "Получение списка автомобилей",
+                "tags": [
+                    "Cars"
+                ]
+            }
+        },
+        "/house": {
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/House"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/House"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    }
+                },
+                "summary": "Добавление дома",
+                "tags": [
+                    "Houses"
+                ]
+            }
+        },
+        "/house/{houseId}": {
+            "delete": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор дома",
+                        "in": "path",
+                        "name": "houseId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успешный ответ"
+                    },
+                    "409": {
+                        "description": "Невозможно удалить"
+                    }
+                },
+                "summary": "Удаление дома",
+                "tags": [
+                    "Houses"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор дома",
+                        "in": "path",
+                        "name": "houseId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/House"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    },
+                    "204": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Дом отсутствует"
+                    }
+                },
+                "summary": "Получение дома",
+                "tags": [
+                    "Houses"
+                ]
+            },
+            "put": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор дома",
+                        "in": "path",
+                        "name": "houseId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/House"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/House"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    }
+                },
+                "summary": "Изменение дома",
+                "tags": [
+                    "Houses"
+                ]
+            }
+        },
+        "/house/{houseId}/evict/{userId}": {
+            "post": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор дома",
+                        "in": "path",
+                        "name": "houseId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "Идентификатор пользователя",
+                        "in": "path",
+                        "name": "userId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/House"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    },
+                    "404": {
+                        "description": "Дом или пользователь отсутствуют"
+                    },
+                    "406": {
+                        "description": "Неудачное выселение"
+                    },
+                    "500": {
+                        "description": "Внутренняя ошибка"
+                    }
+                },
+                "summary": "Выселить пользоватя из дома",
+                "tags": [
+                    "Houses"
+                ]
+            }
+        },
+        "/house/{houseId}/settle/{userId}": {
+            "post": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор дома",
+                        "in": "path",
+                        "name": "houseId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "Идентификатор пользователя",
+                        "in": "path",
+                        "name": "userId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/House"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    },
+                    "404": {
+                        "description": "Дом или пользователь отсутствуют"
+                    },
+                    "406": {
+                        "description": "Неудачное заселение"
+                    },
+                    "500": {
+                        "description": "Внутренняя ошибка"
+                    }
+                },
+                "summary": "Заселить пользоватя в дом",
+                "tags": [
+                    "Houses"
+                ]
+            }
+        },
+        "/houses": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/House"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    },
+                    "204": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "type": "object"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "Дома отсутствуют"
+                    },
+                    "503": {
+                        "description": "Прочие ошибки"
+                    }
+                },
+                "summary": "Получение списка домов",
+                "tags": [
+                    "Houses"
+                ]
+            }
+        },
+        "/login с json телом": {
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequestJson"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoginResponse"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    }
+                },
+                "summary": "Получение токена",
+                "tags": [
+                    "Login"
+                ]
+            }
+        },
+        "/login с url-параметрами": {
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequestURL"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoginResponse"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    }
+                },
+                "summary": "Получение токена",
+                "tags": [
+                    "Login"
+                ]
+            }
+        },
+        "/user": {
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/User"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    }
+                },
+                "summary": "Добавление пользователя",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/user/{userId}": {
+            "delete": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор пользователя",
+                        "in": "path",
+                        "name": "userId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Успешный ответ"
+                    },
+                    "409": {
+                        "description": "Невозможно удалить"
+                    }
+                },
+                "summary": "Удаление пользователя",
+                "tags": [
+                    "Users"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор пользователя",
+                        "in": "path",
+                        "name": "userId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    },
+                    "204": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Пользователь отсутствует"
+                    }
+                },
+                "summary": "Получение пользователя",
+                "tags": [
+                    "Users"
+                ]
+            },
+            "put": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор пользователя",
+                        "in": "path",
+                        "name": "userId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/User"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    }
+                },
+                "summary": "Изменение пользователя",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/user/{userId}/buyCar/{carId}": {
+            "post": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор пользователя (покупателя)",
+                        "in": "path",
+                        "name": "userId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "Идентификатор автомобиля",
+                        "in": "path",
+                        "name": "carId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    }
+                },
+                "summary": "Покупка автомобиля пользователем",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/user/{userId}/cars": {
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор пользователя",
+                        "in": "path",
+                        "name": "userId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/Car"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    },
+                    "204": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "type": "object"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "Автомобили отсутствуют"
+                    },
+                    "503": {
+                        "description": "Прочие ошибки"
+                    }
+                },
+                "summary": "Получение списка автомобилей пользователя",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/user/{userId}/info": {
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор пользователя",
+                        "in": "path",
+                        "name": "userId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserInfo"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    },
+                    "204": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Пользователь отсутствует"
+                    }
+                },
+                "summary": "Получение пользователя и его имущества",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/user/{userId}/money/{amount}": {
+            "post": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор пользователя",
+                        "in": "path",
+                        "name": "userId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "Сумма",
+                        "in": "path",
+                        "name": "amount",
+                        "required": true,
+                        "schema": {
+                            "description": "Деньги",
+                            "example": 100.01,
+                            "format": "decimal",
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    },
+                    "400": {
+                        "description": "Некорректный запрос"
+                    },
+                    "404": {
+                        "description": "Пользователь не найден"
+                    },
+                    "500": {
+                        "description": "Неуспешная операция"
+                    }
+                },
+                "summary": "Начисление денег пользователю",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/user/{userId}/sellCar/{carId}": {
+            "post": {
+                "parameters": [
+                    {
+                        "description": "Идентификатор пользователя",
+                        "in": "path",
+                        "name": "userId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "Идентификатор автомобиля",
+                        "in": "path",
+                        "name": "carId",
+                        "required": true,
+                        "schema": {
+                            "example": 1,
+                            "format": "int64",
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    }
+                },
+                "summary": "Продажа автомобиля пользователем",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/users": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/User"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "Успешный ответ"
+                    },
+                    "204": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "type": "object"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "Пользователи отсутствуют"
+                    },
+                    "503": {
+                        "description": "Прочие ошибки"
+                    }
+                },
+                "summary": "Получение списка пользователей",
+                "tags": [
+                    "Users"
+                ]
+            }
+        }
+    },
+    "servers": [
+        {
+            "url": "http://82.142.167.37:4879/"
+        }
+    ],
+    "tags": [
+        {
+            "description": "Авторизация",
+            "name": "Login"
+        },
+        {
+            "description": "Работа с пользователями",
+            "name": "Users"
+        },
+        {
+            "description": "Работа с домами",
+            "name": "Houses"
+        },
+        {
+            "description": "Работа с автомобилями",
+            "name": "Cars"
+        }
+    ]
+}
