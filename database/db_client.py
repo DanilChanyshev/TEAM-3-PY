@@ -1,6 +1,6 @@
 from psycopg import connect
 
-from config.playwrite_settings import settings
+from config.settings import settings
 
 
 class DBClient:

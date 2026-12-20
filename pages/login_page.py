@@ -1,5 +1,3 @@
-from playwright.sync_api import Page, expect
-from config.settings import settings
 from pages.base_page import BasePage
 
 
@@ -16,22 +14,23 @@ class LoginPage(BasePage):
         return self.find('.btn-primary:text("GO")')
     @property
     def title(self):
-        return self.find('card-title')
+        return self.find('div.card-title.h5')
 
 
     def open(self):
-        self.open_page('/')
+        self.open_page('')
         return self
 
     def check_open_page(self):
-        title = self.title.text
-        assert title == settings.settings.TITLE
+        title = self.title.inner_text()
+        assert title == "Authorization"
+        return self
 
 
     def login(self, username: str, password: str):
         # Заполняем форму логина
-        self.email_field.send_keys(username)
-        self.password_field.send_keys(password)
+        self.email_field.fill(username)
+        self.password_field.fill(password)
         # Нажимаем кнопку GO
         self.login_button.click()
         return self

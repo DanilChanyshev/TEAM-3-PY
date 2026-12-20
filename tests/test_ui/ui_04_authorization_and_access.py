@@ -1,8 +1,7 @@
 import pytest
 from playwright.sync_api import sync_playwright
 
-from config.settings import settings
-from utils.login_page_helper import perform_login
+from config.settings import Settings
 from pages.login_page import LoginPage
 
 
@@ -16,10 +15,11 @@ def test_ui_04_protected_routes_redirect_to_login():
         browser = p.chromium.launch(headless=False)
         context = browser.new_context()
         page = context.new_page()
+        login_page = LoginPage(page)
 
         # 1. Открываем новую сессию, по умолчанию считаем что в новой сессии логина быть не должно, иначе - баг
-        page.goto(settings.settings.UI_BASE_URL)
-        page.wait_for_selector('.btn-primary:text("GO")', timeout=5000)
+        login_page.open().check_open_page()
+
 
         # 2. Проверяем редирект на логин и отсутствие защищённых форм
         protected_routes = [
@@ -29,7 +29,7 @@ def test_ui_04_protected_routes_redirect_to_login():
         ]
 
         for route in protected_routes:
-            target_url = f"{settings.UI_BASE_URL}{route}"
+            target_url = f"{Settings.UI_BASE_URL}{route}"
             page.goto(target_url)
 
             # Ждём появления формы логина как дополнительного подтверждения
@@ -47,7 +47,7 @@ def test_ui_04_protected_routes_redirect_to_login():
 
             # Проверяем редирект на экран авторизации (по URL)
             current_url = page.url
-            expected_redirect_url = settings.UI_BASE_URL + "#/"
+            expected_redirect_url = Settings.UI_BASE_URL + "#/"
             assert expected_redirect_url in current_url, \
                 f"На маршруте {route} не произошло перенаправление на экран авторизации. Ожидаемый URL: {expected_redirect_url}, текущий URL: {current_url}"
 
@@ -79,14 +79,12 @@ def test_ui_04_protected_routes_redirect_to_login():
                     f"На маршруте {route} отображается защищённая форма: найден элемент '{selector}'"
 
         # 3. Авторизуемся
-        perform_login(page)
-        login_page = LoginPage(page)
-        login_page.open().login(settings.UI_USER, settings.UI_PASSWORD)
+        login_page.open().login(Settings.UI_USER, Settings.UI_PASSWORD)
 
 
         # 4. Проверяем доступность маршрутов после входа
         for route in protected_routes:
-            target_url = f"{settings.UI_BASE_URL}{route}"
+            target_url = f"{Settings.UI_BASE_URL}{route}"
             page.goto(target_url)
             page.wait_for_timeout(1000)  # небольшой буфер
 
