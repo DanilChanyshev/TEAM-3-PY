@@ -4,8 +4,6 @@ from pydantic import BaseModel, ConfigDict
 
 from api.models.enums.sex_enum import Sex
 
-
-@dataclass
 class PersonDto(BaseModel):
     id: int | None = None
     firstName: str | None = None

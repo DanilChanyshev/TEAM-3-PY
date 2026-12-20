@@ -1,4 +1,5 @@
 from psycopg import connect
+from psycopg.rows import dict_row
 
 from config.settings import settings
 
@@ -21,7 +22,7 @@ class DBClient:
 
     # Отправить запрос
     def execute(self, query):
-        with self.connection.cursor() as cursor:
+        with self.connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(query)
             return cursor.fetchall()
 
