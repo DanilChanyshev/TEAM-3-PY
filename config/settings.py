@@ -19,6 +19,8 @@ class Settings:
 
     # UI BASE URL
     UI_BASE_URL = os.getenv("UI_BASE_URL")
+    UI_USER = os.getenv("USER_NAME")
+    UI_PASSWORD = os.getenv("PASSWORD")
 
 
 settings = Settings()
