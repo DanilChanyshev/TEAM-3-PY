@@ -36,7 +36,17 @@ class LoginPage(BasePage):
         self.password_field.fill(password)
         # Нажимаем кнопку GO
         self.login_button.click()
-        # Ожидаем появления диалога и принимаем его
-        dialog = self.page.wait_for_event()
-        dialog.accept()
+        # Ожидаем появления диалога
+        try:
+            dialog = self.page.wait_for_event('dialog', timeout=5000)
+            if "translate" in dialog.message.lower():
+                dialog.dismiss()  # закрываем окно перевода
+                print("[DIALOG] Диалог перевода закрыт после логина")
+            else:
+                # Для других диалогов (alert/confirm) принимаем
+                dialog.accept()
+                print(f"[DIALOG] Обработан диалог: {dialog.message}")
+        except Exception as e:
+            # Если диалога не было в течение таймаута — это нормально
+            print(f"[DIALOG] Диалог не появился (ожидаемо): {e}")
         return self

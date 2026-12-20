@@ -2,7 +2,6 @@ import allure
 from playwright.sync_api import sync_playwright
 
 from config.settings import settings
-from pages.create_user_page import CreateUserPage
 from pages.login_page import LoginPage
 
 
@@ -14,13 +13,17 @@ def test_ui_04_protected_routes_redirect_to_login():
     """
 
     with (sync_playwright() as p):
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(
+            headless=False,
+            args=["--disable-translate", "--disable-translate-new-ui", "--disable-extensions"]
+        )
         context = browser.new_context()
         page = context.new_page()
         login_page = LoginPage(page)
 
         # 1. Открываем новую сессию, по умолчанию считаем что в новой сессии логина быть не должно, иначе - баг
         login_page.open().check_open_page()
+
 
         # 2. Проверяем редирект на логин и отсутствие защищённых форм
         protected_routes = [
@@ -53,7 +56,7 @@ def test_ui_04_protected_routes_redirect_to_login():
                 f"На маршруте {route} не произошло перенаправление на экран авторизации. Ожидаемый URL: {expected_redirect_url}, текущий URL: {current_url}"
 
         # 3. Авторизуемся
-        login_page.login(settings.UI_USER, settings.UI_PASSWORD)
+        login_page.login(settings.UI_USER, settings.UI_PASSWORD).check_open_page()
 
         # 4. Проверяем доступность маршрутов после входа
         for route in protected_routes:
@@ -65,7 +68,5 @@ def test_ui_04_protected_routes_redirect_to_login():
             assert target_url == current_url, \
                 (f"На маршруте {route} произошло перенаправление на экран авторизации. "
                  f"Ожидаемый URL: {target_url}, текущий URL: {current_url}")
-            print(f'{current_url}')
-
 
         browser.close()
