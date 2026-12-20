@@ -1,5 +1,7 @@
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page, expect, Locator
+
 from config.settings import settings
+
 
 class BasePage:
 
@@ -12,8 +14,8 @@ class BasePage:
     def check_title(self, title: str):
         expect(self.page).to_have_title(title)
 
-    def find(self, locator: str):
+    def find(self, locator: str) -> Locator:
         return self.page.locator(locator)
 
-    def check_visible(self, locator: str):
-        expect(self.page).to_have_visible(locator)
+    def check_visible(self, locator: Locator):
+        expect(locator).to_be_visible()

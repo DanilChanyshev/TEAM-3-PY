@@ -5,8 +5,6 @@ from pydantic import BaseModel, Field, ConfigDict
 
 from api.models.enums.sex_enum import Sex
 
-
-@dataclass
 class User(BaseModel):
     age: int | None = Field(None, description='Возраст', examples=[19])
     firstName: str | None = Field(None, examples=['Василий'])

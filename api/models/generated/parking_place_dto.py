@@ -3,7 +3,6 @@ from dataclasses import dataclass
 from pydantic import BaseModel, Field, ConfigDict
 
 
-@dataclass
 class ParkingPlace(BaseModel):
     id: int | None = Field(None, description='Идентификатор', examples=[10])
     isCovered: bool | None = Field(None, description='Крытое')

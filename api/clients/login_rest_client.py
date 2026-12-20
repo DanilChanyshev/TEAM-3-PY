@@ -14,4 +14,5 @@ class LoginRestClient(BaseApi):
             endpoint=self.BASE_URL,
             body=login_data
         )
+
         return self.send_post(uri, LoginResponse)

@@ -11,16 +11,21 @@ DEFAULT_HEADERS = {
     "Content-Type": "application/json",
 }
 
-shared_session = requests.Session()
 
 T = TypeVar("T", bound=BaseModel)
 
 
 class BaseApi:
+    shared_session = None
 
     def __init__(self):
         self.base_url = settings.API_BASE_URL
-        self.session = shared_session
+        if BaseApi.shared_session is None:
+            raise RecursionError("pi session is not initialized")
+
+    @classmethod
+    def set_session(cls, session):
+        BaseApi.shared_session = session
 
     # Отправить GET запрос
     def send_get(self, request: ApiRequest, response_dto: type[T]) -> T:
@@ -85,7 +90,7 @@ class BaseApi:
     ) -> requests.Response:
 
         request.body = self._serialize_body(request.body)
-        return self.session.request(
+        return self.shared_session.request(
             method=method,
             url=self._build_url(request),
             headers=DEFAULT_HEADERS,
