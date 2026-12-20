@@ -7,8 +7,7 @@ class BasePage:
         self.page = page
 
     def open_page(self, path_segment: str):
-        se = f"{settings.UI_BASE_URL}{path_segment}"
-        self.page.goto(se)
+        self.page.goto(f"{settings.UI_BASE_URL}{path_segment}")
 
     def check_title(self, title: str):
         expect(self.page).to_have_title(title)
