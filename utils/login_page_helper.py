@@ -1,5 +1,5 @@
 from playwright.sync_api import Page
-from config.settings import UI_USER, UI_PASSWORD
+from config.playwrite_settings import UI_USER, UI_PASSWORD
 
 def perform_login(page: Page) -> None:
     """

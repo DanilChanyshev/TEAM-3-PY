@@ -1,7 +1,7 @@
 import pytest
 from playwright.sync_api import sync_playwright
 
-from config.settings import UI_BASE_URL
+from config.settings import settings.UI_BASE_URL u
 from utils.login_page_helper import perform_login
 
 
