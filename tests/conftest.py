@@ -5,8 +5,7 @@ from config.settings import settings
 
 @pytest.fixture(scope="function", autouse=True)
 def connect_db():
-    # В окружении без настроенного подключения к БД (например, UI-прогон
-    # без .env) не открываем соединение: UI-тестам БД не нужна.
+    # В окружении без настроенного подключения к БД не открываем соединение
     if not all(
         (
             settings.DB_HOST,
@@ -19,7 +18,7 @@ def connect_db():
         yield None
         return
 
-    # Импортируем лениво, чтобы наличие драйвера БД не требовалось
+    # Импортируем лениво, чтобы наличие драйвера БД не требовалось 
     # для запуска тестов, которые БД не используют.
     from database.db_client import DBClient
 
