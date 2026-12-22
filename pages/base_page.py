@@ -14,6 +14,9 @@ class BasePage:
     def check_title(self, title: str):
         expect(self.page).to_have_title(title)
 
+    def click(self, locator: str):
+        self.page.locator(locator).click()
+
     def find(self, locator: str):
         return self.page.locator(locator)
 
