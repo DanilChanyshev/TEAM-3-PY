@@ -1,5 +1,4 @@
 import allure
-from playwright.sync_api import expect
 
 from pages.base_page import BasePage
 
@@ -24,18 +23,43 @@ class Headers(BasePage):
     def houses_dropdown(self):
         return self.find(self.BASIC_NAVBAR.format("Houses"))
 
+    @property
+    def read_all_item(self):
+        return self.page.get_by_role("link", name="Read all", exact=True)
+
+    @property
+    def create_new_item(self):
+        return self.page.get_by_role("link", name="Create new", exact=True)
+
+    @property
+    def menu_buttons(self):
+        return {
+            "Users": self.users_dropdown,
+            "Cars": self.cars_dropdown,
+            "Houses": self.houses_dropdown,
+        }
+
+    @property
+    def menu_items(self):
+        return {
+            "Read all": self.read_all_item,
+            "Create new": self.create_new_item,
+        }
+
     @allure.step("Проверить доступность навигационного меню")
     def should_be_available(self):
-        expect(self.main_nav_bar).to_be_visible()
-        expect(self.users_dropdown).to_be_visible()
-        expect(self.cars_dropdown).to_be_visible()
-        expect(self.houses_dropdown).to_be_visible()
+        self.check_visible(self.main_nav_bar)
+        self.check_visible(self.users_dropdown)
+        self.check_visible(self.cars_dropdown)
+        self.check_visible(self.houses_dropdown)
 
     @allure.step("Открыть {menu} → {item}")
     def open_menu_item(self, menu: str, item: str):
-        self.page.get_by_role("button", name=menu, exact=True).click()
-        self.page.get_by_role("link", name=item, exact=True).click()
+        self.menu_buttons[menu].click()
+        self.menu_items[item].click()
 
     @allure.step("Вернуться на экран Authorization")
     def open_home(self):
+        # Клик по логотипу меняет URL на «/#», но оставляет предыдущий экран,
+        # поэтому корневой URL открываем явно.
         self.open_page("/")

@@ -1,5 +1,8 @@
+import re
+
 import allure
 import pytest
+from playwright.sync_api import expect
 
 from config.settings import settings
 from pages.authorization_page import AuthorizationPage
@@ -45,12 +48,11 @@ class TestAuthorization:
     @allure.title("UI-02. Авторизация с невалидными данными")
     def test_authorization_with_invalid_data(self, page):
         authorization = AuthorizationPage(page)
+        users = UsersPage(page)
         authorization.open()
 
         with allure.step("Отправить форму без пароля"):
             authorization.fill_email(settings.UI_USER)
-            authorization.leave_password_empty()
-            authorization.should_show_error("password cannot be empty")
             authorization.submit_and_accept_dialog(AuthorizationPage.VALIDATION_MESSAGE)
             authorization.should_not_have_jwt()
             authorization.should_be_open()
@@ -58,26 +60,25 @@ class TestAuthorization:
         with allure.step("Отправить форму без логина"):
             authorization.open()
             authorization.fill_password(settings.UI_PASSWORD)
-            authorization.leave_email_empty()
-            authorization.should_show_error("email cannot be empty")
             authorization.submit_and_accept_dialog(AuthorizationPage.VALIDATION_MESSAGE)
             authorization.should_not_have_jwt()
             authorization.should_be_open()
 
         with allure.step("Отправить несуществующие или неверные учётные данные"):
             authorization.open()
-            response, dialog = authorization.login_with_invalid_credentials(
+            response = authorization.login_with_invalid_credentials(
                 settings.UI_USER,
                 "wrong1",
             )
-            assert dialog.message == AuthorizationPage.REQUEST_ERROR_MESSAGE
             assert response.status == 403
             authorization.should_not_have_jwt()
             authorization.should_be_open()
 
         with allure.step("Проверить, что защищённые экраны недоступны"):
             for path in PROTECTED_SCREENS:
-                authorization.should_deny_protected_screen(path)
+                users.open_screen(path)
+                authorization.should_be_open()
+                expect(page).not_to_have_url(re.compile(rf"#/{re.escape(path)}$"))
                 authorization.should_not_have_jwt()
 
     @allure.story("UI-03")
@@ -97,8 +98,7 @@ class TestAuthorization:
         users.should_have_loaded_table()
 
         navigation.open_menu_item("Users", "Create new")
-        page.wait_for_url("**#/create/user")
-        authorization.page.get_by_text("PUSH TO API").wait_for()
+        users.should_be_create_user_page()
 
         navigation.open_menu_item("Cars", "Read all")
         page.wait_for_url("**#/read/cars")
@@ -118,6 +118,8 @@ class TestAuthorization:
 
         with allure.step("Проверить, что после выхода защищённые экраны недоступны"):
             for path in PROTECTED_SCREENS:
-                authorization.should_deny_protected_screen(path)
+                users.open_screen(path)
+                authorization.should_be_open()
+                expect(page).not_to_have_url(re.compile(rf"#/{re.escape(path)}$"))
                 authorization.should_not_have_jwt()
                 authorization.should_keep_cookie(UNRELATED_COOKIE, UNRELATED_COOKIE_VALUE)

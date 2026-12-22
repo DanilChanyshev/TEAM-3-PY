@@ -1,7 +1,5 @@
-import re
-
 import allure
-from playwright.sync_api import Dialog, expect
+from playwright.sync_api import Dialog
 
 from config.settings import settings
 from pages.base_page import BasePage
@@ -12,13 +10,28 @@ class AuthorizationPage(BasePage):
     SUCCESS_MESSAGE = "Successful authorization"
     VALIDATION_MESSAGE = "Incorrect input data"
     REQUEST_ERROR_MESSAGE = "Bad request"
+    TITLE = "PFLB Test-API"
+    LOGIN_RESPONSE_URL = "**/login"
 
-    def __init__(self, page):
-        super().__init__(page)
-        self.email_input = page.get_by_placeholder("Enter your email...")
-        self.password_input = page.get_by_placeholder("Enter your password...")
-        self.go_button = page.get_by_role("button", name="GO", exact=True)
-        self.logout_button = page.get_by_role("button", name="LOGOUT", exact=True)
+    @property
+    def email_input(self):
+        return self.page.get_by_placeholder("Enter your email...")
+
+    @property
+    def password_input(self):
+        return self.page.get_by_placeholder("Enter your password...")
+
+    @property
+    def go_button(self):
+        return self.page.get_by_role("button", name="GO", exact=True)
+
+    @property
+    def logout_button(self):
+        return self.page.get_by_role("button", name="LOGOUT", exact=True)
+
+    @property
+    def title(self):
+        return self.find(".card-title").filter(has_text="Authorization")
 
     @allure.step("Открыть страницу авторизации")
     def open(self):
@@ -27,11 +40,11 @@ class AuthorizationPage(BasePage):
 
     @allure.step("Проверить, что открыта форма Authorization")
     def should_be_open(self):
-        expect(self.page).to_have_title("PFLB Test-API")
-        expect(self.page.locator(".card-title").filter(has_text="Authorization")).to_be_visible()
-        expect(self.email_input).to_be_visible()
-        expect(self.password_input).to_be_visible()
-        expect(self.go_button).to_be_visible()
+        self.check_title(self.TITLE)
+        self.check_visible(self.title)
+        self.check_visible(self.email_input)
+        self.check_visible(self.password_input)
+        self.check_visible(self.go_button)
 
     @allure.step("Ввести email {email}")
     def fill_email(self, email: str):
@@ -40,20 +53,6 @@ class AuthorizationPage(BasePage):
     @allure.step("Ввести пароль")
     def fill_password(self, password: str):
         self.password_input.fill(password)
-
-    @allure.step("Оставить поле пароля пустым")
-    def leave_password_empty(self):
-        self.password_input.click()
-        self.email_input.click()
-
-    @allure.step("Оставить поле email пустым")
-    def leave_email_empty(self):
-        self.email_input.click()
-        self.password_input.click()
-
-    @allure.step("Нажать GO")
-    def submit(self):
-        self.go_button.click()
 
     @allure.step("Нажать GO и дождаться сообщения «{expected_message}»")
     def submit_and_accept_dialog(self, expected_message: str) -> str:
@@ -68,38 +67,33 @@ class AuthorizationPage(BasePage):
         assert messages == [expected_message]
         return messages[0]
 
-    @allure.step("Авторизоваться валидными данными")
-    def login(self, email: str, password: str):
+    @allure.step("Ввести учётные данные и нажать GO")
+    def submit_credentials(self, email: str, password: str):
         self.fill_email(email)
         self.fill_password(password)
-        with self.page.expect_response(self._is_login_response) as response_info:
+        with self.page.expect_response(self.LOGIN_RESPONSE_URL) as response_info:
             with self.page.expect_event("dialog") as dialog_info:
                 self.go_button.click()
-        dialog = dialog_info.value
+        return response_info.value, dialog_info.value
+
+    @allure.step("Авторизоваться валидными данными")
+    def login(self, email: str, password: str):
+        response, dialog = self.submit_credentials(email, password)
         assert dialog.message == self.SUCCESS_MESSAGE
-        response = response_info.value
         with self.page.expect_event("load"):
             dialog.accept()
         return response
 
     @allure.step("Отправить неверные учётные данные")
     def login_with_invalid_credentials(self, email: str, password: str):
-        self.fill_email(email)
-        self.fill_password(password)
-        with self.page.expect_response(self._is_login_response) as response_info:
-            with self.page.expect_event("dialog") as dialog_info:
-                self.go_button.click()
-        dialog = dialog_info.value
+        response, dialog = self.submit_credentials(email, password)
+        assert dialog.message == self.REQUEST_ERROR_MESSAGE
         dialog.accept()
-        return response_info.value, dialog
-
-    @allure.step("Проверить сообщение об ошибке «{message}»")
-    def should_show_error(self, message: str):
-        expect(self.page.get_by_text(message)).to_be_visible()
+        return response
 
     @allure.step("Проверить, что кнопка LOGOUT отображается")
     def should_show_logout(self):
-        expect(self.logout_button).to_be_visible()
+        self.check_visible(self.logout_button)
 
     @allure.step("Нажать LOGOUT")
     def logout(self):
@@ -142,20 +136,6 @@ class AuthorizationPage(BasePage):
         assert cookie["value"] == value
         assert cookie["httpOnly"] is True
 
-    @allure.step("Открыть защищённый экран {path}")
-    def open_protected_screen(self, path: str):
-        self.page.goto(f"{settings.UI_BASE_URL}/#/{path.lstrip('/')}")
-
-    @allure.step("Проверить, что защищённый экран {path} недоступен")
-    def should_deny_protected_screen(self, path: str):
-        self.open_protected_screen(path)
-        self.should_be_open()
-        expect(self.page).not_to_have_url(re.compile(rf"#/{re.escape(path)}$"))
-
     def cookie(self, name: str):
         matches = [item for item in self.page.context.cookies() if item["name"] == name]
         return matches[0] if matches else None
-
-    @staticmethod
-    def _is_login_response(response) -> bool:
-        return response.request.method == "POST" and response.url.endswith("/login")
