@@ -8,10 +8,14 @@ from config.settings import settings
 @pytest.fixture(scope="session")
 def browser():
     with(sync_playwright() as playwright):
-        browser = playwright.chromium.launch(headless=False)
-
+        browser = playwright.chromium.launch(
+            headless=False,
+            args=[
+                "--disable-popup-blocking"
+            ],
+            slow_mo=500
+        )
         yield browser
-
         browser.close()
 
 
@@ -20,6 +24,7 @@ def page(browser):
     context = browser.new_context(**_set_browser_context())
 
     page = context.new_page()
+    page.on("dialog", lambda dialog: dialog.dismiss())
     page.set_default_timeout(5_000)
     page.set_default_navigation_timeout(5_000)
     page.goto(settings.UI_BASE_URL)
