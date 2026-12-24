@@ -5,7 +5,6 @@ from pydantic import BaseModel
 
 from api.api_request import ApiRequest
 from config.settings import settings
-
 DEFAULT_TIMEOUT = 15
 DEFAULT_HEADERS = {
     "Accept": "application/json",

@@ -1,3 +1,5 @@
+import allure
+
 from pages.base_page import BasePage
 
 
@@ -20,3 +22,8 @@ class Headers(BasePage):
     @property
     def houses_dropdown(self):
         return self.find(self.BASIC_NAVBAR.format("Houses"))
+
+    @allure.step("раскрываем меню")
+    def open_cars_dropdown(self):
+
+        return self
