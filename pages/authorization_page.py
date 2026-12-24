@@ -1,8 +1,8 @@
 import allure
 from playwright.sync_api import Dialog
 
-from config.settings import settings
 from pages.base_page import BasePage
+from utils import cookie_helper
 
 
 class AuthorizationPage(BasePage):
@@ -12,6 +12,8 @@ class AuthorizationPage(BasePage):
     REQUEST_ERROR_MESSAGE = "Bad request"
     TITLE = "PFLB Test-API"
     LOGIN_RESPONSE_URL = "**/login"
+    SUCCESS_STATUS = 202
+    FORBIDDEN_STATUS = 403
 
     @property
     def email_input(self):
@@ -37,6 +39,7 @@ class AuthorizationPage(BasePage):
     def open(self):
         self.open_page("/")
         self.should_be_open()
+        return self
 
     @allure.step("Проверить, что открыта форма Authorization")
     def should_be_open(self):
@@ -45,17 +48,20 @@ class AuthorizationPage(BasePage):
         self.check_visible(self.email_input)
         self.check_visible(self.password_input)
         self.check_visible(self.go_button)
+        return self
 
     @allure.step("Ввести email {email}")
     def fill_email(self, email: str):
         self.email_input.fill(email)
+        return self
 
     @allure.step("Ввести пароль")
     def fill_password(self, password: str):
         self.password_input.fill(password)
+        return self
 
     @allure.step("Нажать GO и дождаться сообщения «{expected_message}»")
-    def submit_and_accept_dialog(self, expected_message: str) -> str:
+    def submit_and_accept_dialog(self, expected_message: str):
         messages: list[str] = []
 
         def accept_dialog(dialog: Dialog):
@@ -65,7 +71,7 @@ class AuthorizationPage(BasePage):
         self.page.once("dialog", accept_dialog)
         self.go_button.click()
         assert messages == [expected_message]
-        return messages[0]
+        return self
 
     @allure.step("Ввести учётные данные и нажать GO")
     def submit_credentials(self, email: str, password: str):
@@ -74,68 +80,54 @@ class AuthorizationPage(BasePage):
         with self.page.expect_response(self.LOGIN_RESPONSE_URL) as response_info:
             with self.page.expect_event("dialog") as dialog_info:
                 self.go_button.click()
-        return response_info.value, dialog_info.value
+        self.response = response_info.value
+        self.dialog = dialog_info.value
+        return self
 
     @allure.step("Авторизоваться валидными данными")
     def login(self, email: str, password: str):
-        response, dialog = self.submit_credentials(email, password)
-        assert dialog.message == self.SUCCESS_MESSAGE
+        self.submit_credentials(email, password)
+        assert self.dialog.message == self.SUCCESS_MESSAGE
+        assert self.response.status == self.SUCCESS_STATUS
         with self.page.expect_event("load"):
-            dialog.accept()
-        return response
+            self.dialog.accept()
+        return self
 
     @allure.step("Отправить неверные учётные данные")
     def login_with_invalid_credentials(self, email: str, password: str):
-        response, dialog = self.submit_credentials(email, password)
-        assert dialog.message == self.REQUEST_ERROR_MESSAGE
-        dialog.accept()
-        return response
+        self.submit_credentials(email, password)
+        assert self.dialog.message == self.REQUEST_ERROR_MESSAGE
+        assert self.response.status == self.FORBIDDEN_STATUS
+        self.dialog.accept()
+        return self
 
     @allure.step("Проверить, что кнопка LOGOUT отображается")
     def should_show_logout(self):
         self.check_visible(self.logout_button)
+        return self
 
     @allure.step("Нажать LOGOUT")
     def logout(self):
         with self.page.expect_event("load"):
             self.logout_button.click()
+        return self
 
     @allure.step("Проверить, что cookie jwt отсутствует")
     def should_not_have_jwt(self):
-        assert self.cookie("jwt") is None
-        assert "jwt=" not in self.page.evaluate("document.cookie")
+        cookie_helper.should_not_have_jwt(self.page)
+        return self
 
     @allure.step("Проверить, что cookie jwt создана")
     def should_have_jwt(self, token: str | None = None):
-        jwt = self.cookie("jwt")
-        assert jwt is not None
-        assert jwt["value"]
-        if token is not None:
-            assert jwt["value"] == token
-        return jwt
+        cookie_helper.should_have_jwt(self.page, token)
+        return self
 
-    @allure.step("Добавить постороннюю cookie домена")
-    def add_unrelated_cookie(self, name: str, value: str):
-        self.page.context.add_cookies(
-            [
-                {
-                    "name": name,
-                    "value": value,
-                    "url": f"{settings.UI_BASE_URL}/",
-                    # Logout приложения удаляет все cookie, доступные из
-                    # document.cookie. HttpOnly-cookie он тронуть не должен.
-                    "httpOnly": True,
-                }
-            ]
-        )
+    @allure.step("Добавить cookie {name}")
+    def add_cookie(self, name: str, value: str):
+        cookie_helper.add_cookie(self.page, name, value)
+        return self
 
-    @allure.step("Проверить, что посторонняя cookie {name} сохранилась")
+    @allure.step("Проверить, что cookie {name} сохранилась")
     def should_keep_cookie(self, name: str, value: str):
-        cookie = self.cookie(name)
-        assert cookie is not None
-        assert cookie["value"] == value
-        assert cookie["httpOnly"] is True
-
-    def cookie(self, name: str):
-        matches = [item for item in self.page.context.cookies() if item["name"] == name]
-        return matches[0] if matches else None
+        cookie_helper.should_keep_cookie(self.page, name, value)
+        return self
