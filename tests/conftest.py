@@ -3,7 +3,7 @@ import pytest
 from config.settings import settings
 
 
-@pytest.fixture(scope="function", autouse=True)
+@pytest.fixture(scope="function") #Я убрал autouse = True, т.к это крашит UI тесты
 def connect_db():
     # В окружении без настроенного подключения к БД не открываем соединение
     if not all(
