@@ -1,7 +1,5 @@
 from enum import Enum
-
 import allure
-
 from pages.authorization_page import AuthorizationPage
 from pages.base_page import BasePage
 from pages.cars_page import CarsPage

@@ -1,5 +1,4 @@
 from playwright.sync_api import Page, expect, Locator
-
 from config.settings import settings
 
 
@@ -30,3 +29,6 @@ class BasePage:
     def check_url_not(self, url):
         expect(self.page).not_to_have_url(url)
         return self
+
+    def check_contain_text(self, text: str, locator: Locator):
+        expect(locator).to_contain_text(text)

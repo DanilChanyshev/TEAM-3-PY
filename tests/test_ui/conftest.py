@@ -12,8 +12,7 @@ def browser():
             headless=False,
             args=[
                 "--disable-popup-blocking"
-            ],
-            slow_mo=500
+            ] #,slow_mo=500 Ребят, пусть эта штука будет опциональной, чисто для отладки:)
         )
         yield browser
         browser.close()
