@@ -1,10 +1,11 @@
 import allure
-from pages.login_page import LoginPage
+from playwright.sync_api import expect
+
 from pages.authorization_page import AuthorizationPage
 from config.settings import settings
 
-@allure.epic("UI — Авторизация и доступ")
-@allure.feature("UI-04. Защита маршрутов от неавторизованного доступа")
+@allure.story("UI-04")
+@allure.title("UI-04. Защита маршрутов от неавторизованного доступа")
 def test_ui_04_protected_routes_redirect_to_login(page):
     """
     UI-04. Защита маршрутов от неавторизованного доступа.
@@ -28,6 +29,7 @@ def test_ui_04_protected_routes_redirect_to_login(page):
         "#/create/house"
     ]
 
+    # expect(page).to_have_url(expected_redirect_url, timeout=10_000)  # 10 секунд
     for route in protected_routes:
         target_url = f"{settings.UI_BASE_URL}{route}"
         page.goto(target_url)
@@ -48,10 +50,8 @@ def test_ui_04_protected_routes_redirect_to_login(page):
             ) from e
 
         # Проверяем редирект на экран авторизации (по URL)
-        current_url = page.url
         expected_redirect_url = settings.UI_BASE_URL + "#/"
-        assert expected_redirect_url in current_url, \
-            f"На маршруте {route} не произошло перенаправление на экран авторизации. Ожидаемый URL: {expected_redirect_url}, текущий URL: {current_url}"
+        expect(page).to_have_url(expected_redirect_url)
 
     # 3. Авторизуемся
     login_page.login(settings.UI_USER, settings.UI_PASSWORD).should_be_open()
@@ -61,10 +61,5 @@ def test_ui_04_protected_routes_redirect_to_login(page):
     for route in protected_routes:
         target_url = f"{settings.UI_BASE_URL}{route}"
         page.goto(target_url)
-        current_url = page.url
 
-
-        assert target_url == current_url, (
-            f"На маршруте {route} произошло перенаправление на экран авторизации. "
-            f"Ожидаемый URL: {target_url}, текущий URL: {current_url}"
-        )
+        expect(page).to_have_url(target_url)
