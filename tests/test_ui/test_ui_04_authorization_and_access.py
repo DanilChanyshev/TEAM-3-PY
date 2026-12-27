@@ -10,7 +10,7 @@ def test_ui_04_protected_routes_redirect_to_login(page):
     """
     UI-04. Защита маршрутов от неавторизованного доступа.
     """
-    login_page = AuthorizationPage(page) #LoginPage(page)
+    login_page = AuthorizationPage(page)
 
     # 1. Открываем новую сессию, по умолчанию считаем что в новой сессии логина быть не должно, иначе - баг
     login_page.open().should_be_open()
@@ -29,25 +29,8 @@ def test_ui_04_protected_routes_redirect_to_login(page):
         "#/create/house"
     ]
 
-    # expect(page).to_have_url(expected_redirect_url, timeout=10_000)  # 10 секунд
     for route in protected_routes:
-        target_url = f"{settings.UI_BASE_URL}{route}"
-        page.goto(target_url)
-
-
-        # Ждём появления шапки приложения как дополнительного подтверждения
-        try:
-            page.wait_for_selector('text="PFLB Test-API"', timeout=5000)
-        except Exception as e:
-            current_url = page.url
-            # Создаём скриншот при ошибке
-            screenshot_path = f"screenshots/login_error_{route.replace('/', '_')}.png"
-            page.screenshot(path=screenshot_path)
-            raise TimeoutError(
-                f"На маршруте '{route}' не произошла переадресация на экран авторизации. "
-                f"Не найдена шапка приложения (текст 'PFLB Test-API'). "
-                f"Текущий URL: {current_url}. Ошибка: {str(e)}"
-            ) from e
+        login_page.open_page(route).should_be_open()
 
         # Проверяем редирект на экран авторизации (по URL)
         expected_redirect_url = settings.UI_BASE_URL + "#/"
