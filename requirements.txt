@@ -9,3 +9,4 @@ python-dotenv==1.2.4
 pydantic==2.14.4
 psycopg==3.3.10
 pytest-xdist==3.8.0
+colorama==0.4.6

@@ -1,5 +1,6 @@
 import allure
 from pages.login_page import LoginPage
+from pages.authorization_page import AuthorizationPage
 from config.settings import settings
 
 @allure.epic("UI — Авторизация и доступ")
@@ -8,10 +9,10 @@ def test_ui_04_protected_routes_redirect_to_login(page):
     """
     UI-04. Защита маршрутов от неавторизованного доступа.
     """
-    login_page = LoginPage(page)
+    login_page = AuthorizationPage(page) #LoginPage(page)
 
     # 1. Открываем новую сессию, по умолчанию считаем что в новой сессии логина быть не должно, иначе - баг
-    login_page.open().check_open_page()
+    login_page.open().should_be_open()
 
 
     # 2. Проверяем редирект на логин и отсутствие защищённых форм
@@ -53,7 +54,7 @@ def test_ui_04_protected_routes_redirect_to_login(page):
             f"На маршруте {route} не произошло перенаправление на экран авторизации. Ожидаемый URL: {expected_redirect_url}, текущий URL: {current_url}"
 
     # 3. Авторизуемся
-    login_page.login(settings.UI_USER, settings.UI_PASSWORD).check_open_page()
+    login_page.login(settings.UI_USER, settings.UI_PASSWORD).should_be_open()
 
 
     # 4. Проверяем доступность маршрутов после входа
