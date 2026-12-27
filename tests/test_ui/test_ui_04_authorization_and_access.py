@@ -30,10 +30,12 @@ def test_ui_04_protected_routes_redirect_to_login(page):
     ]
 
     for route in protected_routes:
-        login_page.open_page(route).should_be_open()
+        (login_page
+         .open_page(route)
+         .should_be_open())
 
         # Проверяем редирект на экран авторизации (по URL)
-        expected_redirect_url = settings.UI_BASE_URL + "#/"
+        expected_redirect_url = settings.UI_BASE_URL + "/#/"
         expect(page).to_have_url(expected_redirect_url)
 
     # 3. Авторизуемся
@@ -42,7 +44,7 @@ def test_ui_04_protected_routes_redirect_to_login(page):
 
     # 4. Проверяем доступность маршрутов после входа
     for route in protected_routes:
-        target_url = f"{settings.UI_BASE_URL}{route}"
+        target_url = f"{settings.UI_BASE_URL}/{route}"
         page.goto(target_url)
 
         expect(page).to_have_url(target_url)
