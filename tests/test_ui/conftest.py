@@ -24,7 +24,6 @@ def page(browser):
     context = browser.new_context(**_set_browser_context())
 
     page = context.new_page()
-    page.on("dialog", lambda dialog: dialog.dismiss())
     page.set_default_timeout(5_000)
     page.set_default_navigation_timeout(5_000)
     page.goto(settings.UI_BASE_URL)
