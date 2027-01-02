@@ -1,7 +1,6 @@
 import allure
 import pytest
 from playwright.sync_api import sync_playwright
-
 from config.settings import settings
 
 
@@ -12,8 +11,7 @@ def browser():
             headless=False,
             args=[
                 "--disable-popup-blocking"
-            ],
-            slow_mo=500
+            ]#, slow_mo=500
         )
         yield browser
         browser.close()
@@ -24,7 +22,7 @@ def page(browser):
     context = browser.new_context(**_set_browser_context())
 
     page = context.new_page()
-    page.on("dialog", lambda dialog: dialog.dismiss())
+    #page.on("dialog", lambda dialog: dialog.dismiss()) #Крашит тесты, я бы лучше отдал это на аутсорс Ивану, т.к он занимается авторизацией, где и используется алерт
     page.set_default_timeout(5_000)
     page.set_default_navigation_timeout(5_000)
     page.goto(settings.UI_BASE_URL)

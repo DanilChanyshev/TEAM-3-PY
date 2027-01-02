@@ -23,6 +23,9 @@ class BasePage:
         expect(locator).to_be_visible()
         return self
 
+    def check_contain_text(self, text: str, locator: Locator):
+        expect(locator).to_contain_text(text)
+
     def check_url(self, url):
         expect(self.page).to_have_url(url)
         return self
